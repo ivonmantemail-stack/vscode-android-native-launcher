@@ -120,7 +120,8 @@ verbatim; `docs/LEGAL_NOTICES.md` records which text covers which component.
 | ngtcp2 | MIT | libcurl, ngtcp2 |
 | Node.js | MIT | bundled tool in its own right |
 | OpenSSH | BSD | bundled tool in its own right |
-| OpenSSL | Apache-2.0 | Git, Node.js, OpenSSH, OpenSSL, Python, ldns, libcrypt, libcurl, libssh2, ngtcp2 |
+| OpenSSL 3 | Apache-2.0 | OpenSSH |
+| OpenSSL 4 | Apache-2.0 | Node.js, Python, Git, ldns, libcrypt, libcurl, libssh2, ngtcp2 |
 | PCRE2 | BSD-3-Clause | Git |
 | Python | PSF-2.0 | Python |
 | readline | GPL-3.0 | Bash, Python |
