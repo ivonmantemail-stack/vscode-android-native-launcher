@@ -227,8 +227,8 @@ index 00000000..5929f5f1
 +	const authority = '127.0.0.1:1234';
 +	const remote = (path: string) => URI.from({ scheme: Schemas.vscodeRemote, authority, path });
 +	const legacyHome = URI.from({ scheme: Schemas.vscodeUserData, path: '/User/Workspaces' });
-+	const home = remote('/data/user/0/com.vscodemobile.app/files/untitled-workspaces');
-+	const projects = '/data/user/0/com.vscodemobile.app/files/projects';
++	const home = remote('/data/user/0/com.vscodroid/files/untitled-workspaces');
++	const projects = '/data/user/0/com.vscodroid/files/projects';
 +
 +	let disposables: DisposableStore;
 +	let fileService: FileService;

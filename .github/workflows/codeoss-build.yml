@@ -118,7 +118,7 @@ jobs:
 
       # Skipped outright on a fresh build: nothing is restored, and the post step
       # that would save the new tarball does not run either. cache-hit is then
-      # empty, which the three conditions below read as a miss.
+      # empty, which the conditions below read as a miss.
       - name: Cache the server tarball
         id: cache
         if: ${{ !inputs.fresh }}
@@ -127,12 +127,59 @@ jobs:
           path: ${{ runner.temp }}/codeoss/vscode-reh-web-linux-arm64-${{ steps.pin.outputs.version }}.tar.gz
           key: codeoss-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.version }}-${{ steps.pin.outputs.commit }}-${{ hashFiles('VSCODE_VERSION', 'VSCODE_COMMIT', 'patches/**', 'branding/**', 'scripts/build-vscode-oss.sh', 'scripts/patch-js-debug-env.py', 'scripts/patch-language-detection.py', 'scripts/test-language-detection.py', 'scripts/check-editcontext-sync.py', 'scripts/check-editcontext-ime.js', 'scripts/check-patch-fingerprints.py', 'scripts/verify-server-tree.py', 'scripts/verify-android-elf.py', 'scripts/fetch-vscode-oss.sh', '.github/workflows/codeoss-build.yml') }}
 
+      # Reuse the exact upstream server release when this version and patch set
+      # already have a published, checksum-pinned build. Version bumps and fresh
+      # publishes still take the source-build path below.
+      - name: Reuse the published server tarball
+        id: published
+        if: steps.cache.outputs.cache-hit != 'true' && !inputs.fresh
+        env:
+          VERSION: ${{ steps.pin.outputs.version }}
+          WORK: ${{ runner.temp }}/codeoss
+        run: |
+          mkdir -p "$WORK"
+          name="vscode-reh-web-linux-arm64-$VERSION.tar.gz"
+          read -r expected expected_name < SERVER_SHA256
+          if [ "$expected_name" != "$name" ]; then
+            echo "::error::SERVER_SHA256 names $expected_name, expected $name"
+            exit 1
+          fi
+          case "$expected" in
+            *[!0-9a-f]*|"") echo "::error::SERVER_SHA256 has an invalid digest"; exit 1 ;;
+          esac
+          [ "${#expected}" -eq 64 ] || {
+            echo "::error::SERVER_SHA256 must contain a 64-character SHA-256 digest"
+            exit 1
+          }
+
+          tarball="$WORK/$name"
+          url="https://github.com/rmyndharis/VSCodroid/releases/download/server-$VERSION/$name"
+          status="$(curl --silent --show-error --location --output "$tarball" \
+            --write-out '%{http_code}' "$url" || true)"
+          if [ "$status" = "404" ]; then
+            rm -f "$tarball"
+            echo "No published server release for $VERSION; the source build will run."
+            echo "reused=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$status" != "200" ]; then
+            echo "::error::Could not download the published server tarball (HTTP $status)"
+            exit 1
+          fi
+          actual="$(sha256sum "$tarball" | cut -d' ' -f1)"
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Published server checksum $actual does not match SERVER_SHA256 $expected"
+            exit 1
+          fi
+          echo "Using checksum-pinned Code - OSS server $VERSION ($actual)"
+          echo "reused=true" >> "$GITHUB_OUTPUT"
+
       # Bounded the way build.yml's "Install system dependencies" is, for the
       # reason given there: a stalled mirror holds an unbounded refresh until the
       # job's budget is gone, and here that budget is two hours, ahead of every
       # job in build.yml and of every publish.
       - name: Install build dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: steps.cache.outputs.cache-hit != 'true' && steps.published.outputs.reused != 'true'
         timeout-minutes: 10
         run: |
           for attempt in 1 2 3; do
@@ -146,7 +193,7 @@ jobs:
             libxkbfile-dev pkg-config python3 python3-setuptools
 
       - name: Cache npm
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: steps.cache.outputs.cache-hit != 'true' && steps.published.outputs.reused != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.npm
@@ -154,7 +201,7 @@ jobs:
           restore-keys: codeoss-npm-${{ steps.pin.outputs.version }}-
 
       - name: Build
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: steps.cache.outputs.cache-hit != 'true' && steps.published.outputs.reused != 'true'
         env:
           VSCODE_VERSION: ${{ steps.pin.outputs.version }}
           VSCODE_COMMIT: ${{ steps.pin.outputs.commit }}
