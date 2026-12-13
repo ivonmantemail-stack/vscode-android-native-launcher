@@ -83,7 +83,7 @@ get_sonames() {
         libiconv)          echo "libiconv.so" ;;
         libandroid-support) echo "libandroid-support.so" ;;
         libcurl)           echo "libcurl.so" ;;
-        openssl)           echo "libssl.so.3 libcrypto.so.3" ;;
+        openssl)           echo "libssl.so.4 libcrypto.so.4" ;;
         pcre2)             echo "libpcre2-8.so" ;;
         libexpat)          echo "libexpat.so.1" ;;
         libnghttp2)        echo "libnghttp2.so" ;;
@@ -404,7 +404,7 @@ done
 # --- Step 5b: Place OpenSSL's legacy provider ---
 # The one part of OpenSSL that libcrypto loads from a directory at run time
 # instead of something linking it: RC2, RC4, single DES, Blowfish and the other
-# algorithms OpenSSL 3 moved out of its default provider. Nothing in the app
+# algorithms OpenSSL moved out of its default provider. Nothing in the app
 # asks for it. Python's cryptography package does when it is imported, and warns
 # on every import when the module is missing, and a PKCS#12 file written by an
 # older tool cannot be read without it. libcrypto's compiled-in directory for
