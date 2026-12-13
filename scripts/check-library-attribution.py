@@ -205,8 +205,10 @@ LIBRARIES = {
     "libncursesw.so.6": ("ncurses", "MIT"),
     "libpanelw.so.6": ("ncurses", "MIT"),
     "libcurl.so": ("libcurl", "MIT"),
-    "libssl.so.4": ("OpenSSL", "Apache-2.0"),
-    "libcrypto.so.4": ("OpenSSL", "Apache-2.0"),
+    "libssl.so.3": ("OpenSSL 3", "Apache-2.0"),
+    "libcrypto.so.3": ("OpenSSL 3", "Apache-2.0"),
+    "libssl.so.4": ("OpenSSL 4", "Apache-2.0"),
+    "libcrypto.so.4": ("OpenSSL 4", "Apache-2.0"),
     "libz.so.1": ("zlib", "Zlib"),
     # bzip2-1.0.6 is the SPDX identifier for bzip2's own licence, not a
     # placeholder. This said BSD-4-Clause until 2026-08-23, which is the BSD
@@ -343,7 +345,8 @@ NOTICE_DIRS = {
     "libandroid-posix-semaphore": "usr/share/doc/libandroid-posix-semaphore",
     "ncurses": "usr/share/doc/ncurses",
     "libcurl": "usr/share/doc/libcurl",
-    "OpenSSL": "usr/share/doc/openssl",
+    "OpenSSL 3": "usr/share/doc/openssl3",
+    "OpenSSL 4": "usr/share/doc/openssl",
     "zlib": "usr/share/doc/zlib",
     "bzip2": "usr/share/doc/libbz2",
     "Expat": "usr/share/doc/libexpat",
@@ -448,7 +451,7 @@ NESTED_LIBRARIES = {
     # OpenSSL's legacy provider, a module libcrypto loads from this directory at
     # run time. The same project and licence as libssl and libcrypto, which the
     # flat map above attributes.
-    "usr/lib/ossl-modules/*": ("OpenSSL", "Apache-2.0"),
+    "usr/lib/ossl-modules/*": ("OpenSSL 4", "Apache-2.0"),
     # --- the server tree's native addons ---
     "vscode-reh/node_modules/node-pty/*": ("node-pty", "MIT"),
     "vscode-reh/node_modules/@parcel/watcher/*": ("@parcel/watcher", "MIT"),

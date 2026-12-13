@@ -58,6 +58,11 @@ REQUIRED_PACKAGES=(
     # Dropping it extinguishes the obligation entirely rather than documenting
     # it, which is both cheaper and less fragile than a written source offer.
     libresolv-wrapper
+    # OpenSSH still links against OpenSSL 3 while newer packages use OpenSSL 4.
+    openssl3
+    # libcurl links against zstd, which otherwise arrives in the later Python
+    # step; it must already be present when these binaries are verified.
+    zstd
     # Node's own dependencies. It is fetched by download-node.sh, but its
     # libraries belong here: step 5 wipes assets/usr/lib before repopulating it,
     # so anything placed there by a later script would survive only by running
@@ -83,7 +88,9 @@ get_sonames() {
         libiconv)          echo "libiconv.so" ;;
         libandroid-support) echo "libandroid-support.so" ;;
         libcurl)           echo "libcurl.so" ;;
+        openssl3)          echo "libssl.so.3 libcrypto.so.3" ;;
         openssl)           echo "libssl.so.4 libcrypto.so.4" ;;
+        zstd)              echo "libzstd.so.1" ;;
         pcre2)             echo "libpcre2-8.so" ;;
         libexpat)          echo "libexpat.so.1" ;;
         libnghttp2)        echo "libnghttp2.so" ;;
@@ -110,7 +117,7 @@ get_sonames() {
 # Packages that have shared libraries to extract (not bash/git; those go to jniLibs)
 LIB_PACKAGES=(
     readline ncurses libiconv libandroid-support
-    libcurl openssl pcre2 libexpat
+    libcurl openssl openssl3 zstd pcre2 libexpat
     libnghttp2 libnghttp3 libngtcp2 libssh2 zlib
     libevent utf8proc libandroid-glob libedit ldns
     krb5 libresolv-wrapper
@@ -358,6 +365,9 @@ for pkg in "${LIB_PACKAGES[@]}"; do
         continue
     fi
     pkg_lib_dir="extracted/$pkg/data/data/com.termux/files/usr/lib"
+    if [ "$pkg" = "openssl3" ]; then
+        pkg_lib_dir="$pkg_lib_dir/openssl-3"
+    fi
     for soname in $sonames; do
         # Find the actual file: try exact match, then unversioned name
         src=""

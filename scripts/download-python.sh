@@ -6,7 +6,7 @@ set -euo pipefail
 # assets/usr/lib/python<major.minor>/, and new shared libs in assets/usr/lib/.
 #
 # Dependencies already provided by download-termux-tools.sh are NOT re-downloaded:
-#   libandroid-support, libexpat, ncurses, openssl, readline, zlib
+#   libandroid-support, libexpat, ncurses, openssl, openssl3, readline, zstd, zlib
 #
 # Compatible with bash 3.2+ (macOS default).
 
@@ -45,13 +45,12 @@ REQUIRED_PACKAGES=(
     libcrypt
     libandroid-posix-semaphore
     gdbm
-    # _zstd is new in Python 3.14. libpanelw lives in ncurses-ui-libs, not in
-    # ncurses -- that package carries only ncursesw/tinfo/tic, which is why the
-    # panel layer was the missing half while curses itself worked.
-    zstd
+    # libpanelw lives in ncurses-ui-libs, not in ncurses -- that package carries
+    # only ncursesw/tinfo/tic, which is why the panel layer was the missing half
+    # while curses itself worked.
     ncurses-ui-libs
     # Not a component that ships: it carries usr/share/LICENSES, the shared
-    # licence texts gdbm, liblzma and zstd point their copyright symlink at.
+    # licence texts gdbm and liblzma point their copyright symlink at.
     # See termux_copy_notices in scripts/lib/termux-packages.sh.
     termux-licenses
 )
@@ -76,8 +75,6 @@ get_sonames() {
         # _gdbm links both: libgdbm.so for the store and libgdbm_compat.so for
         # the ndbm interface dbm.gnu exposes. Only the first was bundled.
         gdbm)                        echo "libgdbm.so libgdbm_compat.so" ;;
-        # _zstd is new in Python 3.14 and was never bundled at all.
-        zstd)                        echo "libzstd.so.1" ;;
         # _curses_panel needs libpanelw; libncursesw beneath it already arrives
         # with the terminal tools, which is why only the panel layer was missing.
         ncurses-ui-libs)             echo "libpanelw.so.6" ;;
@@ -88,7 +85,7 @@ get_sonames() {
 # Packages that have shared libraries to extract
 LIB_PACKAGES=(
     libffi libbz2 liblzma libsqlite libcrypt
-    libandroid-posix-semaphore gdbm zstd ncurses-ui-libs
+    libandroid-posix-semaphore gdbm ncurses-ui-libs
 )
 
 echo "=== Downloading Python ${PYTHON_MAJOR_MINOR} + pip ==="

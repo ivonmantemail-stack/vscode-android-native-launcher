@@ -154,7 +154,8 @@ class StoragePreflightTest {
         every { assets.open(any()) } answers {
             when {
                 firstArg<String>().startsWith("vscode-reh/out/part-") -> ByteArrayInputStream(ByteArray(mb.toInt()))
-                firstArg<String>() == "usr/lib/libcrypto.so.4" -> ByteArrayInputStream(ByteArray((2 * mb).toInt()))
+                firstArg<String>() in setOf("usr/lib/libcrypto.so.3", "usr/lib/libcrypto.so.4") ->
+                    ByteArrayInputStream(ByteArray((2 * mb).toInt()))
                 firstArg<String>() == "extensions/$bundledExtension/extension.js" -> ByteArrayInputStream(ByteArray((2 * mb).toInt()))
                 else -> throw java.io.IOException("absent")
             }
@@ -687,7 +688,7 @@ class StoragePreflightTest {
     @Test
     fun `a toolchain in usr does not buy room the unpack still needs`() {
         every { assets.list("usr") } returns arrayOf("lib")
-        every { assets.list("usr/lib") } returns arrayOf("libcrypto.so.4")
+        every { assets.list("usr/lib") } returns arrayOf("libcrypto.so.3", "libcrypto.so.4")
         stageServerTree(assetBytes / 2)
         stageUsrFile("lib/jvm/java-21-openjdk/runtime", (2 * mb).toInt())
 
@@ -710,8 +711,9 @@ class StoragePreflightTest {
     @Test
     fun `a bundled library already in usr does buy that room`() {
         every { assets.list("usr") } returns arrayOf("lib")
-        every { assets.list("usr/lib") } returns arrayOf("libcrypto.so.4")
+        every { assets.list("usr/lib") } returns arrayOf("libcrypto.so.3", "libcrypto.so.4")
         stageServerTree(assetBytes / 2)
+        stageUsrFile("lib/libcrypto.so.3", (2 * mb).toInt())
         stageUsrFile("lib/libcrypto.so.4", (2 * mb).toInt())
 
         val result = runBlocking { setup(free = 5 * mb + slack).runSetup() }
